@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rizik Finance">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
   <meta name="theme-color" content="#11182b">
   <meta name="description" content="Rizik Finance — premium personal income, expense, savings and planning manager">
   <link rel="manifest" href="manifest.json">
@@ -19,9 +27,10 @@
 </head>
 <body>
 <div class="app">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <span class="brand-mark">৳</span>
+      <span class="brand-mark"><img src="icon-192.png" alt="Rizik Finance"></span>
       <div><b>Rizik Finance</b><small>Private Wealth & Savings Coach</small></div>
     </div>
     <button class="user-chip" id="userChip" data-page="profile"><span class="user-avatar" id="userAvatar">R</span><div><b id="userName">Guest mode</b><small id="userEmailSide">Local demo</small></div><span class="profile-chevron">›</span></button>

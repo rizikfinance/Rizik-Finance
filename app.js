@@ -217,7 +217,15 @@ function openModal(title,body){document.getElementById('genericModal').innerHTML
 function closeModal(){document.getElementById('genericModal').style.display='none';}
 async function saveProfile(){if(!window.rfUserEmail){showAuth(true);return;}const p={full_name:document.getElementById('profileName').value.trim(),phone:document.getElementById('profilePhone').value.trim()};try{if(cloudMode&&cloudConnected)profile=await rfUpsertProfile(p);else{profile={...profile,...p};localStorage.setItem(KEY+'-profile',JSON.stringify(profile));}render();alert('Profile updated successfully.');}catch(e){alert(e.message||e)}}
 async function uploadAvatar(file){if(!file)return;if(!window.rfUserEmail){showAuth(true);return;}if(!/^image\/(png|jpe?g|webp)$/i.test(file.type)){alert('Please choose a JPG, PNG or WEBP image.');return;}if(file.size>3*1024*1024){alert('Profile picture must be under 3 MB.');return;}try{const url=await rfUploadAvatar(file);profile=await rfUpsertProfile({avatar_url:url});render();alert('Profile picture updated.');}catch(e){alert(e.message||e)}}
-async function installApp(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt=null;return;}alert('Install option will appear in your browser menu when this site is opened over HTTPS (or localhost). On Chrome/Edge use the Install app icon in the address bar or menu.');}
+async function installApp(){
+  if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt=null;return;}
+  const standalone=window.matchMedia?.('(display-mode: standalone)').matches||window.navigator.standalone;
+  if(standalone){alert('Rizik Finance is already installed on this device.');return;}
+  const ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/i.test(ua)){alert('iPhone/iPad: tap Share ⬆ in Safari, then choose “Add to Home Screen”.');return;}
+  if(/Android/i.test(ua)){alert('Android: open Chrome menu ⋮ and choose “Install app” or “Add to Home screen”.');return;}
+  alert('Chrome/Edge: use the Install icon in the address bar or open the browser menu → Install Rizik Finance.');
+}
 
 document.addEventListener('DOMContentLoaded',async()=>{
   document.body.classList.toggle('dark',theme==='dark');
@@ -230,7 +238,13 @@ document.addEventListener('DOMContentLoaded',async()=>{
   document.getElementById('yearSelect').onchange=e=>{selectedYear=Number(e.target.value);render();};
   document.getElementById('globalSearch').oninput=e=>{const q=e.target.value.trim();if(q){go('reports');const rs=document.getElementById('reportSearch');rs.value=q;filterReportList();}};document.getElementById('reportSearch').oninput=filterReportList;document.getElementById('reportTypeFilter').onchange=filterReportList;document.getElementById('exportCsvBtn').onclick=()=>exportCSV(allTransactions().filter(r=>String(r.date).startsWith(selectedKey())),`rizik-${selectedKey()}.csv`);document.getElementById('exportReportBtn').onclick=()=>exportCSV();document.getElementById('printReportBtn').onclick=()=>window.print();document.getElementById('aboutBtn').onclick=()=>openModal('About Rizik Finance',`<div class="about-copy"><p>Rizik Finance is a private personal money manager for income, expenses, people payments and savings goals.</p><div class="feature-grid"><span>☁ Cloud sync</span><span>🔐 Private accounts</span><span>📊 Smart insights</span><span>📱 Installable app</span></div></div>`);document.getElementById('privacyBtn').onclick=()=>openModal('Privacy',`<div class="about-copy"><p>Your financial records are tied to your signed-in account. Database access is protected with Supabase Row Level Security so each user can manage only their own rows.</p><p class="muted-note">Profile photos are stored separately in Supabase Storage.</p></div>`);document.getElementById('monthSelect').onchange=e=>{selectedMonth=Number(e.target.value);render();};document.getElementById('rangeSelect').onchange=renderCharts;
   document.getElementById('reportYear').onchange=e=>{selectedYear=Number(e.target.value);render();};document.getElementById('reportMonth').onchange=e=>{selectedMonth=Number(e.target.value);render();};document.getElementById('reportMode').onchange=renderReports;
-  document.getElementById('themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';setTheme();};document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';setTheme();};
+  const sidebar=document.getElementById('sidebar'), sidebarBackdrop=document.getElementById('sidebarBackdrop');
+  const closeMobileNav=()=>{sidebar.classList.remove('open');document.body.classList.remove('nav-open');};
+  document.getElementById('menuBtn').onclick=()=>{sidebar.classList.toggle('open');document.body.classList.toggle('nav-open',sidebar.classList.contains('open'));};
+  sidebarBackdrop.onclick=closeMobileNav;
+  document.querySelectorAll('#nav .nav-btn, #userChip').forEach(b=>b.addEventListener('click',closeMobileNav));
+  window.addEventListener('resize',()=>{if(window.innerWidth>720)closeMobileNav();});
   document.getElementById('incomeFocus').onclick=()=>document.querySelector('#incomeForm input[name=source]').focus();document.getElementById('expenseFocus').onclick=()=>document.querySelector('#expenseForm input[name=amount]').focus();
   document.getElementById('incomeForm').onsubmit=async e=>{e.preventDefault();try{await addCloudOrLocal('income',formData(e.target));e.target.reset();e.target.date.value=today;await refreshData();alert('Income added successfully.');}catch(err){alert(err.message||err)}};
   document.getElementById('expenseForm').onsubmit=async e=>{e.preventDefault();try{await addCloudOrLocal('expense',formData(e.target));e.target.reset();e.target.date.value=today;await refreshData();alert('Expense added successfully.');}catch(err){alert(err.message||err)}};
@@ -242,7 +256,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
   document.getElementById('authSwitch').onclick=()=>{signMode=!signMode;document.getElementById('authTitle').textContent=signMode?'Sign in':'Create account';document.getElementById('authSubmit').textContent=signMode?'Sign in':'Create account';document.getElementById('authSwitch').textContent=signMode?'Create an account':'Back to sign in';document.getElementById('authMsg').textContent=signMode?'Use your email and password to access your private cloud data.':'Create your Rizik Finance cloud account. Each email gets its own private data.';document.getElementById('authError').textContent='';};
   document.getElementById('authForm').onsubmit=async e=>{e.preventDefault();const x=formData(e.target),err=document.getElementById('authError');err.textContent='';try{const r=signMode?await rfSignIn(x.email,x.password):await rfSignUp(x.email,x.password);if(r.error)throw r.error;if(!signMode&&!r.data.session){err.textContent='Account created. Check your email to confirm, then sign in. Use the newest confirmation email.';return;}window.rfUserEmail=r.data.user?.email||x.email;showAuth(false);await refreshData();}catch(ex){err.textContent=ex.message||String(ex)}};
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;document.getElementById('installBtn').classList.add('ready');});
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;document.getElementById('installBtn')?.classList.remove('ready');});
+  if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(reg=>reg.update()).catch(()=>{}));}
 });
 
 /* Rizik Finance v5 Pro Tools — budgets, bills, recurring, calendar, net worth, backup, family, currencies */

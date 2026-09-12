@@ -69,3 +69,55 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 .coach-tip{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:14px 16px;border-radius:16px;background:linear-gradient(120deg,rgba(201,169,106,.10),rgba(102,81,232,.06));border:1px solid rgba(201,169,106,.20)}.tip-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(201,169,106,.14);color:#a9813d;flex:none}.coach-tip b{font-size:10px}.coach-tip p{margin:4px 0 0;color:var(--muted);font-size:9px;line-height:1.55}
 .dark .coach-metric,.dark .coach-card-large{background:#12192a}.dark .coach-tip{background:rgba(201,169,106,.07)}
 @media(max-width:900px){.coach-metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.coach-hero{padding:20px;align-items:flex-start}.coach-orb{width:88px;height:88px}.coach-orb span{font-size:21px}.coach-copy h2{font-size:20px}.coach-bottom{grid-template-columns:1fr}.coach-metrics{grid-template-columns:1fr 1fr}.coach-metric b{font-size:18px}}
+
+/* Rizik Finance V9 mobile + premium app branding */
+html,body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+.brand-mark{padding:0;overflow:hidden;background:#11182b;border:1px solid rgba(255,255,255,.12)}
+.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
+.auth-logo{padding:0;overflow:hidden;background:#11182b;border:1px solid rgba(255,255,255,.12)}
+.auth-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.sidebar-backdrop{display:none}
+@media(max-width:720px){
+  body.nav-open{overflow:hidden}
+  .sidebar-backdrop{display:block;position:fixed;inset:0;background:rgba(4,10,22,.52);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:25}
+  body.nav-open .sidebar-backdrop{opacity:1;pointer-events:auto}
+  .sidebar{height:100dvh;height:100svh;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(15px + env(safe-area-inset-bottom))}
+  main{min-width:0;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  .topbar{gap:8px}
+  .top-title{min-width:0;flex:1}.top-title>div{min-width:0}.topbar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .actions{flex:none}.actions .authBtn{display:none}
+  .mobile-menu{min-width:42px;min-height:42px;padding:8px 10px;touch-action:manipulation}
+  .icon-btn,.ghost,.primary,.nav-btn,.quick{min-height:42px;touch-action:manipulation}
+  .hero{gap:12px}.hero>div:first-child{min-width:0}.hero p{max-width:100%}
+  .cards .card{min-width:0}.card b{overflow-wrap:anywhere}
+  .panel,.card,.goal{max-width:100%}.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  input,select,button,textarea{font-size:16px!important} /* prevents iOS zoom on form focus */
+  .modal{padding:12px;align-items:flex-start;padding-top:calc(18px + env(safe-area-inset-top));overflow:auto}
+  .auth-card{margin:auto 0;width:100%;max-height:calc(100dvh - 30px);overflow:auto;padding:22px}
+}
+@media(max-width:430px){
+  .topbar{align-items:center}.eyebrow{letter-spacing:1.1px}.topbar h1{font-size:21px}.welcome-line{font-size:9px}
+  .hero{padding:17px;border-radius:18px}.score-row strong{font-size:43px}
+  .cards{grid-template-columns:1fr 1fr}.card{padding:13px}.card b{font-size:16px}.card .stat-icon{right:11px;top:11px;width:27px;height:27px}
+  .quick{padding:11px}.quick>span{width:34px;height:34px}.quick b{font-size:11px}
+  .dashboard-toolbar{padding:14px}.period-controls{display:grid;grid-template-columns:1fr 1fr}
+}
+
+
+/* V10 mobile hardening */
+@media(max-width:720px){
+  .auth-logo{width:58px;height:58px;border-radius:17px;margin-bottom:14px}
+  .topbar{padding-top:calc(4px + env(safe-area-inset-top))}
+  .form-grid input,.form-grid select,.tool-form input,.tool-form select,.report-search input,.report-search select,.auth-card input,.modal-form input,.modal-form select{min-height:44px}
+  .primary,.ghost,.icon-btn,.quick,.nav-btn{min-height:44px}
+  .chart-panel{overflow:hidden}
+  .chart-panel canvas{max-width:100%}
+  .goal-grid,.tool-grid,.report-grid{width:100%}
+}
+@media(max-width:430px){
+  .actions .install-btn{display:none}
+  .actions{max-width:130px}
+  .actions .icon-btn{min-width:42px}
+  .hero{display:flex}
+  .hero>div:first-child{flex:1}
+}
