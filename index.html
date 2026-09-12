@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#11182b">
+  <meta name="description" content="Rizik Finance — premium personal income, expense, savings and planning manager">
+  <link rel="manifest" href="manifest.json">
+  <title>Rizik Finance — Premium Personal Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="supabase.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark">৳</span>
+      <div><b>Rizik Finance</b><small>Private Wealth & Savings Coach</small></div>
+    </div>
+    <button class="user-chip" id="userChip" data-page="profile"><span class="user-avatar" id="userAvatar">R</span><div><b id="userName">Guest mode</b><small id="userEmailSide">Local demo</small></div><span class="profile-chevron">›</span></button>
+    <nav id="nav">
+      <button class="nav-btn active" data-page="dashboard"><span>⌂</span> Dashboard</button>
+      <button class="nav-btn" data-page="income"><span>＋</span> Income</button>
+      <button class="nav-btn" data-page="expense"><span>−</span> Expense</button>
+      <button class="nav-btn" data-page="people"><span>♙</span> People / Payments</button>
+      <button class="nav-btn" data-page="savings"><span>🎯</span> Savings Goals</button>
+      <button class="nav-btn" data-page="reports"><span>▥</span> Reports</button>
+      <button class="nav-btn" data-page="protools"><span>✦</span> Pro Tools</button>
+      <button class="nav-btn" data-page="profile"><span>◉</span> My Profile</button>
+    </nav>
+    <div class="side-bottom"><div class="secure-pill">● Cloud secured</div><small>Your account data is private to your login.</small></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="top-title"><button id="menuBtn" class="mobile-menu" aria-label="Open menu">☰</button><div><span class="eyebrow">PERSONAL FINANCE • RIZIK</span><h1 id="pageTitle">Dashboard</h1><div id="welcomeLine" class="welcome-line">Save first. Spend with confidence.</div></div></div>
+      <div class="actions">
+        <div class="global-search"><span>⌕</span><input id="globalSearch" type="search" placeholder="Search transactions…" aria-label="Search transactions"></div>
+        <span id="cloudStatus" class="cloud-status">Cloud: connecting…</span>
+        <button id="installBtn" class="ghost install-btn" title="Install Rizik Finance">Install App</button><button id="themeBtn" class="icon-btn" title="Toggle theme">☾</button>
+        <button id="authBtn" class="ghost">Sign in</button>
+      </div>
+    </header>
+
+    <section id="dashboard" class="page active">
+      <div class="dashboard-toolbar panel">
+        <div><span class="eyebrow">VIEW PERIOD</span><h2>Monthly overview</h2><p id="periodCaption">Choose a month to see your numbers.</p></div>
+        <div class="period-controls">
+          <label><span>Year</span><select id="yearSelect"></select></label>
+          <label><span>Month</span><select id="monthSelect"></select></label>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div><span class="eyebrow hero-eyebrow">FINANCIAL HEALTH SCORE</span><div class="score-row"><strong id="healthScore">0</strong><span>/100</span><span id="healthBadge" class="badge">—</span></div><p id="healthText">Add income, expenses and savings to calculate your score.</p><div class="score-factors" id="scoreFactors"></div></div>
+        <div class="ring" id="scoreRing"><span id="ringPct">0%</span></div>
+      </div>
+
+      <div class="cards">
+        <div class="card stat-income"><div class="stat-icon">↗</div><span>Income</span><b id="totalIncome">৳0</b><small id="incomeMeta">Selected month</small></div>
+        <div class="card stat-expense"><div class="stat-icon">↘</div><span>Expense</span><b id="totalExpense">৳0</b><small id="expenseMeta">Selected month</small></div>
+        <div class="card stat-balance"><div class="stat-icon">◆</div><span>Balance / Savings</span><b id="balance">৳0</b><small id="savingsRate">Savings rate 0%</small></div>
+        <div class="card stat-goal"><div class="stat-icon">★</div><span>Goal Savings</span><b id="totalSavings">৳0</b><small id="goalMeta">Saved across goals</small></div>
+      </div>
+
+      <div class="insight-strip" id="insightStrip"></div>
+      <div id="savingsCoach" class="savings-coach"></div>
+
+      <div class="quick-actions">
+        <button class="quick income" data-page="income"><span>＋</span><div><b>Add Income</b><small>Record salary or other income</small></div></button>
+        <button class="quick expense" data-page="expense"><span>−</span><div><b>Add Expense</b><small>Record a new spending</small></div></button>
+        <button class="quick saving" data-page="savings"><span>🎯</span><div><b>Add to Savings</b><small>Grow a savings goal</small></div></button>
+      </div>
+
+      <div class="grid-2 charts-row">
+        <div class="panel chart-panel"><div class="panel-head"><div><h2>Income vs Expense</h2><small id="chartPeriodText">Last 6 months</small></div><select id="rangeSelect"><option value="6">6 months</option><option value="12" selected>12 months</option></select></div><canvas id="cashflowChart"></canvas></div>
+        <div class="panel chart-panel"><div class="panel-head"><div><h2>Expense by category</h2><small id="categoryPeriodText">Selected month</small></div></div><canvas id="expenseChart"></canvas><div id="categoryLegend" class="category-legend"></div></div>
+      </div>
+
+      <div class="grid-2 lower-grid">
+        <div class="panel"><div class="panel-head"><div><h2>Top spending categories</h2><small>Where your money went this month</small></div></div><div id="topCategories"></div></div>
+        <div class="panel"><div class="panel-head"><div><h2>Savings goals</h2><small>Track progress at a glance</small></div><button class="primary small-btn" data-page="savings">Manage goals</button></div><div id="goalMini"></div></div>
+      </div>
+
+      <div class="panel"><div class="panel-head"><div><h2>Recent transactions</h2><small>Your latest income and expenses</small></div><div class="panel-actions"><button class="ghost small-btn" id="exportCsvBtn">Export CSV</button><button class="ghost small-btn" data-page="reports">View all</button></div></div><div id="recentList" class="table-wrap"></div></div>
+    </section>
+
+    <section id="income" class="page">
+      <div class="page-intro"><div><span class="eyebrow">MONEY IN</span><h2>Income</h2><p>Keep a complete record of every income source.</p></div><button class="primary" id="incomeFocus">＋ New income</button></div>
+      <div class="panel form-panel"><div class="panel-head"><div><h2>Add income</h2><small>Salary, freelance, business, bonus and more</small></div></div>
+        <form id="incomeForm" class="form-grid"><label>Date<input type="date" name="date" required></label><label>Source<input name="source" placeholder="Salary, Freelance..." required></label><label>Amount<input type="number" name="amount" placeholder="Amount (৳)" min="0" step="0.01" required></label><label>Note<input name="note" placeholder="Optional note"></label><button class="primary form-submit">Add income</button></form>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h2>Income history</h2><small id="incomeCount">0 records</small></div></div><div id="incomeList" class="table-wrap"></div></div>
+    </section>
+
+    <section id="expense" class="page">
+      <div class="page-intro"><div><span class="eyebrow">MONEY OUT</span><h2>Expenses</h2><p>Know exactly where your money is going.</p></div><button class="primary" id="expenseFocus">＋ New expense</button></div>
+      <div class="panel form-panel"><div class="panel-head"><div><h2>Add expense</h2><small>Food, bills, transport, shopping and more</small></div></div>
+        <form id="expenseForm" class="form-grid"><label>Date<input type="date" name="date" required></label><label>Category<select name="category"><option>Food</option><option>Transport</option><option>Home</option><option>Bills</option><option>Shopping</option><option>Family</option><option>Health</option><option>Education</option><option>Other</option></select></label><label>Amount<input type="number" name="amount" placeholder="Amount (৳)" min="0" step="0.01" required></label><label>Purpose / details<input name="note" placeholder="What was this expense for?"></label><button class="primary form-submit">Add expense</button></form>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h2>Expense history</h2><small id="expenseCount">0 records</small></div></div><div id="expenseList" class="table-wrap"></div></div>
+    </section>
+
+    <section id="people" class="page">
+      <div class="page-intro"><div><span class="eyebrow">MONEY WITH PEOPLE</span><h2>People / Payments</h2><p>Track money you gave, money due and returned payments.</p></div></div>
+      <div class="panel form-panel"><div class="panel-head"><div><h2>Add payment record</h2></div></div>
+        <form id="peopleForm" class="form-grid"><label>Date<input type="date" name="date" required></label><label>Person<input name="person" placeholder="Person name" required></label><label>Amount<input type="number" name="amount" placeholder="Amount (৳)" min="0" step="0.01" required></label><label>Reason<input name="reason" placeholder="Reason"></label><label>Status<select name="status"><option>Paid</option><option>Due</option><option>Returned</option></select></label><button class="primary form-submit">Add record</button></form>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h2>Payment history</h2><small id="peopleCount">0 records</small></div></div><div id="peopleList" class="table-wrap"></div></div>
+    </section>
+
+    <section id="savings" class="page">
+      <div class="page-intro"><div><span class="eyebrow">FUTURE MONEY</span><h2>Savings Goals</h2><p>Set targets and build your savings step by step.</p></div></div>
+      <div class="panel form-panel"><div class="panel-head"><div><h2>Create savings goal</h2><small>Emergency fund, bike, travel, business and more</small></div></div>
+        <form id="goalForm" class="form-grid"><label>Goal name<input name="name" placeholder="Emergency Fund, Bike..." required></label><label>Target<input type="number" name="target" placeholder="Target (৳)" min="1" step="0.01" required></label><label>Already saved<input type="number" name="saved" placeholder="Saved (৳)" min="0" step="0.01" value="0"></label><label>Deadline<input type="date" name="deadline"></label><button class="primary form-submit">Create goal</button></form>
+      </div>
+      <div id="goalsList" class="goal-grid"></div>
+    </section>
+
+    <section id="protools" class="page">
+      <div class="page-intro"><div><span class="eyebrow">RIZIK PRO</span><h2>Money Command Center</h2><p>Budget, bills, recurring money, net worth, calendar and backups — all in one place.</p></div><div class="pro-badge">✦ PRO FINANCE</div></div>
+      <div class="tool-tabs">
+        <button class="tool-tab active" data-tool="budget">Budget</button><button class="tool-tab" data-tool="savings">Save More</button><button class="tool-tab" data-tool="bills">Bills</button><button class="tool-tab" data-tool="recurring">Recurring</button><button class="tool-tab" data-tool="calendar">Calendar</button><button class="tool-tab" data-tool="networth">Net Worth</button><button class="tool-tab" data-tool="backup">Backup</button><button class="tool-tab" data-tool="family">Family</button><button class="tool-tab" data-tool="settings">Settings</button>
+      </div>
+      <div id="toolContent"></div>
+    </section>
+
+    <section id="profile" class="page">
+      <div class="page-intro"><div><span class="eyebrow">ACCOUNT</span><h2>My Profile</h2><p>Personalize your Rizik Finance account and app experience.</p></div></div>
+      <div class="profile-layout">
+        <div class="panel profile-card">
+          <div class="profile-preview" id="profilePreview">R</div>
+          <h3 id="profileCardName">Your profile</h3>
+          <p>Keep your name, mobile number and profile picture up to date.</p>
+          <button class="primary" id="profilePicBtn">Change profile picture</button>
+          <input id="avatarInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+        <div class="panel form-panel">
+          <div class="panel-head"><div><h2>Profile details</h2><small>Your email is linked to your secure cloud account.</small></div></div>
+          <form id="profileForm" class="form-grid profile-form">
+            <label>Full name<input id="profileName" name="full_name" placeholder="Your full name" maxlength="80"></label>
+            <label>Mobile number<input id="profilePhone" name="phone" type="tel" placeholder="01XXXXXXXXX" maxlength="20"></label>
+            <label>Email address<input id="profileEmail" name="email" type="email" readonly></label>
+            <button class="primary form-submit">Save profile</button>
+          </form>
+          <div class="install-card"><div><b>Use Rizik Finance like an app</b><small>Install it on Android, iPhone, Windows or Mac when the site is hosted securely.</small></div><button class="ghost" id="installBtnProfile">Install / Add to Home Screen</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reports" class="page">
+      <div class="page-intro"><div><span class="eyebrow">ANALYZE</span><h2>Reports</h2><p>Review your daily, monthly and yearly financial performance.</p></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>Report summary</h2><small>Use the filters to change the period</small></div><div class="report-controls"><label>Year<select id="reportYear"></select></label><label>Month<select id="reportMonth"></select></label><select id="reportMode"><option value="daily">Today</option><option value="monthly" selected>Selected month</option><option value="yearly">Selected year</option></select></div></div><div id="reportSummary" class="report-grid"></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>All recent transactions</h2><small id="reportCount">Showing your latest records</small></div><div class="panel-actions"><button class="ghost small-btn" id="printReportBtn">Print report</button><button class="ghost small-btn" id="pdfReportBtn">PDF report</button><button class="ghost small-btn" id="exportReportBtn">Export CSV</button></div></div><div class="report-search"><input id="reportSearch" type="search" placeholder="Search source, category, person or note…"><select id="reportTypeFilter"><option value="all">All types</option><option value="Income">Income</option><option value="Expense">Expense</option><option value="Payment">Payment</option></select></div><div id="reportList" class="table-wrap"></div></div>
+    </section>
+
+    <footer class="app-footer"><div><b>Rizik Finance</b><span>Private • Cloud synced • Built for everyday money decisions</span></div><div><span>© 2026 Rizik Finance</span><button class="footer-link" id="aboutBtn">About</button><button class="footer-link" id="privacyBtn">Privacy</button></div></footer>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
