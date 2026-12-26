@@ -121,3 +121,51 @@ html,body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}
   .hero{display:flex}
   .hero>div:first-child{flex:1}
 }
+
+/* V11 — Premium wealth dashboard inspired by the supplied references */
+:root{--primary:#167f73;--primary2:#25a894;--cyan:#22b8a7;--nav:#101a2d}
+body{background:#f2f5f7}
+.sidebar{background:linear-gradient(180deg,#101a2d 0%,#14243a 100%)}
+.nav-btn.active{background:linear-gradient(100deg,rgba(35,174,151,.22),rgba(255,255,255,.045));box-shadow:inset 3px 0 0 #42c5a8}
+.brand-mark{background:linear-gradient(135deg,#174d4b,#23a98f)}
+.topbar{background:rgba(242,245,247,.88);backdrop-filter:blur(16px)}
+.topbar h1{letter-spacing:-.045em}
+.dashboard-toolbar{border:1px solid rgba(20,44,64,.07);box-shadow:0 12px 35px rgba(21,43,61,.045)}
+.hero{background:radial-gradient(circle at 85% 15%,rgba(50,193,160,.22),transparent 30%),linear-gradient(118deg,#14283a 0%,#183e46 58%,#176d63 100%);border:1px solid rgba(255,255,255,.1);box-shadow:0 22px 55px rgba(15,48,59,.16)}
+.hero .ring{border-color:rgba(255,255,255,.12)}
+.cards{gap:14px}
+.cards .card{border:1px solid rgba(22,48,68,.065);box-shadow:0 9px 28px rgba(20,43,62,.055);border-radius:19px;transition:transform .2s,box-shadow .2s}
+.cards .card:hover,.executive-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(20,43,62,.10)}
+.stat-income{background:linear-gradient(145deg,#fff,#f2fbf8)}
+.stat-expense{background:linear-gradient(145deg,#fff,#fff6f4)}
+.stat-balance{background:linear-gradient(145deg,#fff,#f2f7ff)}
+.stat-goal{background:linear-gradient(145deg,#fff,#fbf8ef)}
+.executive-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:14px 0 20px}
+.executive-card{min-width:0;padding:17px 18px 15px;border-radius:18px;background:var(--panel);border:1px solid rgba(20,48,68,.07);box-shadow:0 8px 26px rgba(20,43,62,.045);transition:transform .2s,box-shadow .2s}
+.executive-label{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.15px}
+.executive-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:rgba(34,184,167,.11);color:#168b7c;font-size:15px}
+.executive-card>strong{display:block;margin:14px 0 4px;font-size:clamp(19px,2vw,25px);letter-spacing:-.045em;color:var(--text);overflow-wrap:anywhere}
+.executive-card>small{display:block;min-height:27px;color:var(--muted);font-size:10px;line-height:1.5}
+.executive-foot{display:flex;align-items:center;gap:7px;margin-top:12px;color:var(--muted);font-size:9px}
+.exec-dot{width:7px;height:7px;border-radius:50%;background:#22aa8e;box-shadow:0 0 0 4px rgba(34,170,142,.1)}
+.exec-dot.amber{background:#d9a441;box-shadow:0 0 0 4px rgba(217,164,65,.12)}
+.exec-dot.teal{background:#348ac2;box-shadow:0 0 0 4px rgba(52,138,194,.12)}
+.executive-meter{height:5px;margin-top:13px;background:var(--panel2);border-radius:20px;overflow:hidden}
+.executive-meter i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#20a88f,#74c99b);transition:width .4s}
+.panel{border:1px solid rgba(20,48,68,.065);box-shadow:0 9px 30px rgba(20,43,62,.045);border-radius:19px}
+.chart-panel canvas{max-height:280px}
+.quick{border:1px solid rgba(20,48,68,.07);box-shadow:0 8px 22px rgba(20,43,62,.035);border-radius:16px}
+.quick:hover{transform:translateY(-2px)}
+.panel-head h2{letter-spacing:-.025em}
+.category-bar i,.progress i{background:linear-gradient(90deg,#188f7e,#4bc6a8)}
+button.primary{background:linear-gradient(120deg,#147e72,#20a68f);box-shadow:0 7px 17px rgba(25,143,124,.16)}
+button.primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.dark{--bg:#0c1422;--panel:#131f30;--panel2:#19283a;--text:#edf4f7;--muted:#9aaabd;--line:#26364a}
+.dark body{background:#0c1422}
+.dark .topbar{background:rgba(12,20,34,.88)}
+.dark .stat-income,.dark .stat-expense,.dark .stat-balance,.dark .stat-goal{background:linear-gradient(145deg,#142235,#17283a)}
+.dark .executive-card{background:#131f30;border-color:#26364a}
+.dark .executive-card>strong{color:#edf4f7}
+.dark .panel,.dark .cards .card{border-color:#26364a}
+@media(max-width:1050px){.executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.executive-grid{gap:9px;margin:10px 0 16px}.executive-card{padding:13px;border-radius:15px}.executive-card>strong{font-size:18px;margin-top:10px}.executive-card>small{font-size:9px;min-height:29px}.executive-foot{font-size:8px}.executive-label{font-size:8px;letter-spacing:.8px}.executive-icon{width:25px;height:25px}}

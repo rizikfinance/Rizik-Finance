@@ -85,9 +85,18 @@ function populatePeriods(){
 }
 function renderDashboardStats(){
   const inc=sum(filteredMonth('income')),exp=sum(filteredMonth('expense')),surplus=inc-exp,sav=sum(state.goals,'saved');
+  const due=sum(filteredMonth('people').filter(x=>x.status==='Due'));
+  const rate=inc?Math.max(0,Math.min(100,Math.round(surplus/inc*100))):0;
+  const activity=filteredMonth('income').length+filteredMonth('expense').length;
   document.getElementById('totalIncome').textContent=money(inc); document.getElementById('totalExpense').textContent=money(exp); document.getElementById('balance').textContent=money(surplus); document.getElementById('totalSavings').textContent=money(sav);
-  document.getElementById('savingsRate').textContent=`Savings rate ${inc?Math.max(0,Math.round(surplus/inc*100)):0}%`;
+  document.getElementById('savingsRate').textContent=`Savings rate ${rate}%`;
   document.getElementById('goalMeta').textContent=`${state.goals.length} active goal${state.goals.length===1?'':'s'}`;
+  const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+  put('execNetFlow',money(surplus));put('execNetMeta',inc?(`${surplus>=0?'Positive':'Negative'} cash flow · ${money(inc)} income`):'Add income to start tracking');
+  put('execSavingsRate',rate+'%');put('execSavingsMeta',inc?(`${money(Math.max(0,surplus))} retained this month`):'No income recorded yet');
+  const meter=document.getElementById('execSavingsMeter');if(meter)meter.style.width=rate+'%';
+  put('execDue',money(due));put('execDueMeta',due? 'Needs follow-up':'No outstanding payments recorded');
+  put('execActivity',String(activity));put('execActivityMeta',`${filteredMonth('income').length} income · ${filteredMonth('expense').length} expense records`);
 }
 function renderTopCategories(){
   const cats={};filteredMonth('expense').forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount||0));
