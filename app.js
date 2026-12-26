@@ -212,7 +212,20 @@ function renderSavingsCoach(){
   document.getElementById('coachPlanBtn')?.addEventListener('click',()=>{go('protools');setTimeout(()=>document.querySelector('[data-tool="savings"]')?.click(),80);});
 }
 
-function render(){populatePeriods();renderDashboardStats();renderScore();renderTables();renderGoals();renderReports();renderCharts();renderTopCategories();renderInsights();renderSavingsCoach();updateCloudUI();renderProfile();}
+function renderAdvancedAnalytics(){
+  const keys=[];for(let i=5;i>=0;i--){const d=new Date(selectedYear,selectedMonth-i,1);keys.push(monthKey(d.getFullYear(),d.getMonth()));}
+  const rows=keys.map(k=>({key:k,inc:sum(state.income.filter(x=>String(x.date||'').startsWith(k))),exp:sum(state.expense.filter(x=>String(x.date||'').startsWith(k)))}));
+  const avg=field=>rows.reduce((n,r)=>n+r[field],0)/Math.max(1,rows.length);
+  const peak=[...rows].sort((a,b)=>b.exp-a.exp)[0];
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  set('analyticsAvgIncome',money(avg('inc')));set('analyticsAvgExpense',money(avg('exp')));set('analyticsAvgSavings',money(avg('inc')-avg('exp')));
+  set('analyticsPeakMonth',peak&&peak.exp?monthLabel(Number(peak.key.slice(0,4)),Number(peak.key.slice(5,7))-1,true)+' '+peak.key.slice(2,4):'—');
+  set('analyticsPeakAmount',peak&&peak.exp?money(peak.exp)+' spent':'No expense records');
+  const host=document.getElementById('analyticsMonthlyBars');if(!host)return;
+  const max=Math.max(1,...rows.flatMap(r=>[r.inc,r.exp]));
+  host.innerHTML=rows.map(r=>{const [y,m]=r.key.split('-').map(Number);return '<div class="analytics-month"><div class="analytics-month-label">'+monthLabel(y,m-1,true)+'</div><div class="analytics-bars"><i class="income-bar" style="width:'+Math.max(0,r.inc/max*100)+'%"></i><i class="expense-bar" style="width:'+Math.max(0,r.exp/max*100)+'%"></i></div><div class="analytics-month-values"><span>In '+money(r.inc)+'</span><span>Out '+money(r.exp)+'</span><b class="'+(r.inc-r.exp<0?'negative':'positive')+'">'+money(r.inc-r.exp)+'</b></div></div>';}).join('');
+}
+function render(){renderAdvancedAnalytics();populatePeriods();renderDashboardStats();renderScore();renderTables();renderGoals();renderReports();renderCharts();renderTopCategories();renderInsights();renderSavingsCoach();updateCloudUI();renderProfile();}
 async function refreshData(){if(cloudMode&&cloudConnected&&window.rfUserEmail){const loaded=await rfLoadData();state=loaded.data||loaded;profile=await rfLoadProfile();}else{state=JSON.parse(localStorage.getItem(KEY)||'null')||localDemo();profile=JSON.parse(localStorage.getItem(KEY+'-profile')||'null')||{full_name:'',phone:'',avatar_url:''};}render();}
 function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('pageTitle').textContent=page==='people'?'People / Payments':page==='savings'?'Savings Goals':page==='profile'?'My Profile':page[0].toUpperCase()+page.slice(1);document.getElementById('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
 function formData(form){return Object.fromEntries(new FormData(form).entries());}

@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261227-2">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -104,6 +104,16 @@
         <div class="panel"><div class="panel-head"><div><h2>Savings goals</h2><small>Track progress at a glance</small></div><button class="primary small-btn" data-page="savings">Manage goals</button></div><div id="goalMini"></div></div>
       </div>
 
+      <section class="advanced-analytics panel" id="advancedAnalytics">
+        <div class="panel-head"><div><span class="eyebrow">WEALTH INTELLIGENCE</span><h2>Advanced financial analytics</h2><small>Trends calculated from your existing income and expense records</small></div><span class="analytics-live">● LIVE DATA</span></div>
+        <div class="analytics-kpis">
+          <article><span>Average monthly income</span><b id="analyticsAvgIncome">৳0</b><small>Last 6 months</small></article>
+          <article><span>Average monthly expense</span><b id="analyticsAvgExpense">৳0</b><small>Last 6 months</small></article>
+          <article><span>Net savings trend</span><b id="analyticsAvgSavings">৳0</b><small>Average monthly surplus</small></article>
+          <article><span>Highest expense month</span><b id="analyticsPeakMonth">—</b><small id="analyticsPeakAmount">No data yet</small></article>
+        </div>
+        <div class="analytics-chart-wrap"><div class="analytics-chart-title"><b>Monthly cash-flow comparison</b><span>Income · Expense · Net</span></div><div id="analyticsMonthlyBars" class="analytics-month-bars"></div></div>
+      </section>
       <div class="panel"><div class="panel-head"><div><h2>Recent transactions</h2><small>Your latest income and expenses</small></div><div class="panel-actions"><button class="ghost small-btn" id="exportCsvBtn">Export CSV</button><button class="ghost small-btn" data-page="reports">View all</button></div></div><div id="recentList" class="table-wrap"></div></div>
     </section>
 
@@ -179,6 +189,6 @@
     <footer class="app-footer"><div><b>Rizik Finance</b><span>Private • Cloud synced • Built for everyday money decisions</span></div><div><span>© 2026 Rizik Finance</span><button class="footer-link" id="aboutBtn">About</button><button class="footer-link" id="privacyBtn">Privacy</button></div></footer>
   </main>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=20261227-2"></script>
 </body>
 </html>

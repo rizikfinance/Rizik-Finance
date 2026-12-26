@@ -169,3 +169,31 @@ button.primary:hover{filter:brightness(1.05);transform:translateY(-1px)}
 .dark .panel,.dark .cards .card{border-color:#26364a}
 @media(max-width:1050px){.executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.executive-grid{gap:9px;margin:10px 0 16px}.executive-card{padding:13px;border-radius:15px}.executive-card>strong{font-size:18px;margin-top:10px}.executive-card>small{font-size:9px;min-height:29px}.executive-foot{font-size:8px}.executive-label{font-size:8px;letter-spacing:.8px}.executive-icon{width:25px;height:25px}}
+
+/* Rizik Finance dashboard refresh — premium responsive analytics */
+.advanced-analytics{margin:0 0 22px;padding:22px;background:linear-gradient(145deg,var(--panel),color-mix(in srgb,var(--panel) 88%,#dff5ef));overflow:hidden}
+.advanced-analytics .panel-head{align-items:center;margin-bottom:18px}
+.advanced-analytics .panel-head h2{font-size:20px;margin:5px 0}
+.analytics-live{font-size:9px;font-weight:800;letter-spacing:1px;color:#168a78;background:#e3f8f1;border:1px solid #c6ebdd;padding:7px 10px;border-radius:99px;white-space:nowrap}
+.analytics-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.analytics-kpis article{min-width:0;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}
+.analytics-kpis article span{font-size:10px;color:var(--muted);font-weight:700}
+.analytics-kpis article b{font-size:clamp(16px,2vw,23px);letter-spacing:-.6px;color:var(--text);overflow-wrap:anywhere}
+.analytics-kpis article small{font-size:9px;color:var(--muted)}
+.analytics-chart-wrap{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:18px}
+.analytics-chart-title{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;font-size:12px}
+.analytics-chart-title span{font-size:9px;color:var(--muted)}
+.analytics-month-bars{display:grid;gap:13px}
+.analytics-month{display:grid;grid-template-columns:52px minmax(80px,1fr) minmax(150px,auto);gap:12px;align-items:center}
+.analytics-month-label{font-size:10px;font-weight:800;color:var(--muted)}
+.analytics-bars{display:grid;gap:4px}
+.analytics-bars i{display:block;height:8px;min-width:2px;border-radius:20px}
+.analytics-bars .income-bar{background:linear-gradient(90deg,#128c79,#54c5a4)}
+.analytics-bars .expense-bar{background:linear-gradient(90deg,#e2a34e,#e87969)}
+.analytics-month-values{display:flex;gap:10px;justify-content:flex-end;font-size:9px;color:var(--muted);white-space:nowrap}
+.analytics-month-values b{min-width:70px;text-align:right}
+.analytics-month-values .positive{color:#159878}.analytics-month-values .negative{color:#df6d65}
+.dark .advanced-analytics{background:linear-gradient(145deg,#131f30,#17283a)}
+.dark .analytics-live{background:#12372f;color:#77ddba;border-color:#245849}
+@media(max-width:900px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-month{grid-template-columns:42px minmax(70px,1fr)}.analytics-month-values{grid-column:2;justify-content:space-between}}
+@media(max-width:560px){.advanced-analytics{padding:14px}.analytics-kpis{gap:8px}.analytics-kpis article{padding:12px}.analytics-chart-wrap{padding:12px}.analytics-month-values{font-size:8px;gap:5px}.analytics-month-values b{min-width:52px}.analytics-chart-title{font-size:11px}}
