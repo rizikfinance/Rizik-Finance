@@ -8,7 +8,7 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET') return;
   const url=new URL(e.request.url);
   if(url.origin!==self.location.origin) return;
-  const isFresh=FRESH.some(path=>url.pathname===path||url.pathname.endsWith(path.replace(APP_SCOPE,'')));
+  const isFresh=FRESH.some(path=>path===APP_SCOPE?url.pathname===APP_SCOPE:url.pathname===path);
   if(e.request.mode==='navigate'||isFresh){
     e.respondWith(fetch(e.request).then(res=>{
       if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});}
