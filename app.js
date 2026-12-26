@@ -1,5 +1,6 @@
 const KEY='rizik-finance-v8';
-const today=new Date().toISOString().slice(0,10);
+const localDateString=(date=new Date())=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+const today=localDateString();
 let cloudConnected=false, cloudMode=true;
 let state={income:[],expense:[],people:[],goals:[]};
 let profile={full_name:'',phone:'',avatar_url:''};
@@ -20,12 +21,15 @@ const years=()=>Array.from({length:100},(_,i)=>2020+i); // 2020–2099
 const localDemo=()=>({income:[],expense:[],people:[],goals:[]});
 function filteredMonth(type){return state[type].filter(x=>String(x.date||'').startsWith(selectedKey()));}
 function score(){
-  const inc=sum(filteredMonth('income')), exp=sum(filteredMonth('expense')), due=sum(filteredMonth('people').filter(x=>x.status==='Due'));
+  const inc=sum(filteredMonth('income')), exp=sum(filteredMonth('expense'));
+  const due=sum(filteredMonth('people').filter(x=>x.status==='Due'));
   if(!inc)return 0;
-  const savingsRate=Math.max(0,Math.min(1,(inc-exp)/Math.max(inc,1)));
-  const expenseHealth=Math.max(0,Math.min(1,1-exp/inc));
-  const dueHealth=1-Math.min(1,due/Math.max(inc,1));
-  return Math.round((savingsRate*.45+expenseHealth*.40+dueHealth*.15)*100);
+  // Savings rate, due-payment exposure and goal progress are distinct signals.
+  const savingsRate=Math.max(0,Math.min(1,(inc-exp)/inc));
+  const dueHealth=1-Math.min(1,due/inc);
+  const goalTarget=sum(state.goals,'target'), goalSaved=sum(state.goals,'saved');
+  const goalProgress=goalTarget>0?Math.max(0,Math.min(1,goalSaved/goalTarget)):0;
+  return Math.round((savingsRate*.60+dueHealth*.25+goalProgress*.15)*100);
 }
 function renderScore(){
   const s=score(), ring=document.getElementById('scoreRing');
@@ -267,7 +271,7 @@ function proRows(table){return proData[table]||[]}
 function selectedPeriodRows(table){return proRows(table).filter(x=>Number(x.year)===selectedYear&&Number(x.month)===selectedMonth+1)}
 function avgMonthlySavings(){const keys=[];for(let i=0;i<6;i++){const d=new Date(selectedYear,selectedMonth-i,1);keys.push(monthKey(d.getFullYear(),d.getMonth()))}const vals=keys.map(k=>sum(state.income.filter(x=>String(x.date).startsWith(k)))-sum(state.expense.filter(x=>String(x.date).startsWith(k))));return vals.reduce((a,b)=>a+b,0)/Math.max(1,vals.length)}
 async function loadPro(){if(cloudMode&&cloudConnected&&window.rfUserEmail){try{proData=await rfLoadProData();await processRecurring();}catch(e){console.warn('Pro data load:',e.message)}}renderProTools()}
-async function processRecurring(){if(!cloudMode||!cloudConnected||!rfUserEmail)return;const todayISO=new Date().toISOString().slice(0,10);for(const r of [...proRows('recurring_rules')]){if(!r.active||r.next_run>todayISO)continue;let next=r.next_run;let guard=0;while(next<=todayISO&&guard<24){await rfInsertTransaction(r.type,{date:next,amount:r.amount,source:r.source||r.label,category:r.category||'Recurring',note:`Recurring: ${r.label}`});const d=new Date(next+'T12:00:00');d.setMonth(d.getMonth()+1);d.setDate(Math.min(Number(r.day_of_month||1),28));next=d.toISOString().slice(0,10);guard++;}await rfUpdatePro('recurring_rules',r.id,{next_run:next});}if([...proRows('recurring_rules')].some(r=>r.active&&r.next_run<=todayISO)){proData=await rfLoadProData();}}
+async function processRecurring(){if(!cloudMode||!cloudConnected||!rfUserEmail)return;const todayISO=localDateString();for(const r of [...proRows('recurring_rules')]){if(!r.active||r.next_run>todayISO)continue;let next=r.next_run;let guard=0;while(next<=todayISO&&guard<24){await rfInsertTransaction(r.type,{date:next,amount:r.amount,source:r.source||r.label,category:r.category||'Recurring',note:`Recurring: ${r.label}`});const d=new Date(next+'T12:00:00');d.setMonth(d.getMonth()+1);d.setDate(Math.min(Number(r.day_of_month||1),28));next=d.toISOString().slice(0,10);guard++;}await rfUpdatePro('recurring_rules',r.id,{next_run:next});}if([...proRows('recurring_rules')].some(r=>r.active&&r.next_run<=todayISO)){proData=await rfLoadProData();}}
 function proToolShell(title,desc,body){return `<div class="tool-card"><h3>${title}</h3><p>${desc}</p>${body}</div>`}
 function budgetView(){const rows=selectedPeriodRows('budgets');const cats={};filteredMonth('expense').forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount||0));const list=rows.map(b=>{const spent=cats[b.category]||0,pct=b.amount?Math.round(spent/b.amount*100):0;return `<div class="tool-stat"><span>${esc(b.category)}</span><b>${money(spent)} / ${money(b.amount)} <small class="${pct>=100?'danger-text':pct>=80?'muted':'success-text'}">${pct}%</small></b></div><div class="progress-line"><i style="width:${Math.min(100,pct)}%"></i></div>`}).join('');return `<div class="tool-grid two">${proToolShell('Monthly budget','Set a spending limit for each category. Rizik highlights 80% and 100% usage.',`<form id="budgetForm" class="tool-form"><label>Category<input name="category" placeholder="Food" required></label><label>Amount<input name="amount" type="number" min="1" required></label><button class="primary">＋ Save budget</button></form>`)}${proToolShell(`${monthLabel(selectedYear,selectedMonth)} budget status`,'Smart budget monitoring for the selected month.',list||empty('No budgets yet','Create Food, Transport, Bills or Shopping budgets.'))}</div>`}
 function billsView(){const today=new Date();const soon=new Date();soon.setDate(soon.getDate()+14);const bills=proRows('bills');const list=bills.map(b=>{const d=new Date(b.due_date+'T12:00:00');const due=d<today?'Overdue':d<=soon?'Due soon':'Upcoming';return `<tr><td>${esc(b.name)}</td><td>${money(b.amount)} ${esc(b.currency||'BDT')}</td><td>${esc(b.due_date)}</td><td class="${due==='Overdue'?'danger-text':due==='Due soon'?'muted':'success-text'}">${due}</td><td><button class="edit" data-pro-delete="bills" data-id="${esc(b.id)}">Delete</button></td></tr>`}).join('');return `<div class="tool-grid two">${proToolShell('Bill reminder','Track due dates for Wi‑Fi, rent, credit cards, subscriptions and other bills.',`<form id="billForm" class="tool-form"><label>Bill name<input name="name" placeholder="Wi-Fi" required></label><label>Amount<input name="amount" type="number" min="0" required></label><label>Due date<input name="due_date" type="date" required></label><label>Frequency<select name="frequency"><option>once</option><option>monthly</option><option>yearly</option></select></label><label>Currency<select name="currency">${currencyList.map(c=>`<option>${c}</option>`).join('')}</select></label><button class="primary">＋ Add bill</button></form>`)}${proToolShell('Upcoming bills','Next 14 days are highlighted automatically.',bills.length?`<div class="table-wrap"><table class="tool-table"><thead><tr><th>Bill</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${list}</tbody></table></div>`:empty('No bills yet'))}</div>`}
